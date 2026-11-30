@@ -29,3 +29,17 @@ deploy/.env
 # 镜像归档
 deploy/*.tar
 *.tar
+
+# 本地辅助/测试脚本（不打进镜像）
+batch_test_api.py
+check_data.py
+dzg.py
+expand_topk.py
+import_all.py
+init_graph_server.py
+merge_relations.py
+search.py
+test.py
+test1.py
+test_dify.py
+test/

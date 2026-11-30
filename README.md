@@ -9,18 +9,18 @@
 ├── app.py                  # FastAPI 主应用，提供 RESTful API
 ├── railwaygraphrag.py      # 核心 RAG 类，封装图谱操作逻辑
 ├── models.py               # Pydantic 数据模型定义
-├── data_helper.py          # 数据导入导出辅助脚本
-├── search.py               # 检索功能模块
 ├── utils.py                # 工具函数
+├── log_config.py           # 日志配置
+├── data_helper.py          # 数据导入导出辅助脚本
 ├── config/                 # 配置文件目录
 │   ├── config_loader.py    # 配置加载器
-│   ├── schema.py           # 数据库 Schema 定义
+│   ├── schema.py           # 配置项定义
 │   └── relations_map.py    # 关系映射配置
-├── import_test.py          # 单条数据导入测试脚本
-├── import_all.py           # 批量数据导入脚本
-├── check_data.py           # 数据检查脚本
-├── log_config.py           # 日志配置
-└── test*.py                # 各类测试脚本
+├── Dockerfile              # 镜像构建文件
+├── docker-compose.yaml     # 部署编排文件
+├── requirements.txt        # Python 依赖
+├── .env.example            # 环境变量模板
+└── README.md
 ```
 
 ## 核心功能
@@ -60,24 +60,6 @@ python data_helper.py import --scene chengduju_zhuanxiang --input export_data.js
 # 删除场景数据
 python data_helper.py delete --scene <场景名>
 ```
-
-### 3. 批量导入脚本 (import_all.py)
-
-用于将导出的数据批量导入到新场景（支持修改场景名称）：
-
-```bash
-# 测试导入单条数据
-python import_test.py
-
-# 全量导入（分批导入，每批100条）
-python import_all.py
-```
-
-**import_all.py 特性：**
-- 自动清理无效数据（空 head/tail 的三元组）
-- 分批导入，避免请求超时
-- 支持场景名称转换
-- 导入前需要输入 `yes` 确认
 
 ## 数据格式
 
@@ -165,11 +147,8 @@ python data_helper.py export --scene chengduju_2003661356189798401 --output expo
 ### 2. 导入到新场景
 
 ```bash
-# 方法1：使用 data_helper.py（保持原场景名）
+# 使用 data_helper.py 导入到指定场景
 python data_helper.py import --scene chengduju_zhuanxiang --input export_data.json
-
-# 方法2：使用 import_all.py（自动修改场景名）
-python import_all.py
 ```
 
 ### 3. API 调用示例
@@ -191,7 +170,7 @@ curl -X POST "http://192.168.1.234:8007/import-bulk?scene=chengduju" \
 
 1. **数据清理**: 导入时会自动清理无效三元组（head 或 tail 为空的）
 2. **worker_ids**: 如果为空会自动填充默认值 `[1]`
-3. **批量导入**: 建议使用 `import_all.py` 进行大批量数据导入，支持分批处理和自动重试
+3. **批量导入**: 大数据量建议分批调用 `/import-bulk` 接口，避免单次请求超时
 4. **场景隔离**: 不同场景的数据相互隔离，删除场景不会影响其他场景
 
 ## 依赖
