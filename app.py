@@ -74,6 +74,15 @@ NEO4J_AUTH = (configs["graph"].user, configs["graph"].password)
 rag = RailwayGraphRAG(NEO4J_URI, NEO4J_AUTH)
 
 
+@app.on_event("startup")
+def init_graph_schema():
+    """启动时自动检查图谱索引/约束，缺失则初始化，已存在则跳过"""
+    try:
+        rag.ensure_schema()
+    except Exception:
+        logger.error("自动初始化图谱 Schema 失败，请检查 Neo4j 连接配置", exc_info=True)
+
+
 # --- 工具函数 ---
 
 def success_response(data: Any = None, message: str = "操作成功") -> Dict[str, Any]:

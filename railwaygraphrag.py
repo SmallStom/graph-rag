@@ -27,6 +27,17 @@ OLLAMA_MODEL = configs["model"].model_name
 
 # ================= 1. 核心类定义 =================
 class RailwayGraphRAG:
+    CONSTRAINT_NAMES = ("case_id_scene_unique", "entity_name_scene_unique")
+    INDEX_NAMES = (
+        "entity_type_idx",
+        "entity_scene_idx",
+        "case_scene_idx",
+        "case_worker_ids_idx",
+        "fact_chunk_ids_idx",
+        "entity_chunk_ids_idx",
+        "entity_name_idx",
+    )
+
     def __init__(self, uri, auth, init_schema=None):
         self.driver = GraphDatabase.driver(uri, auth=auth)
         self.vector_dim = configs["model"].embedding_dim
@@ -166,6 +177,23 @@ class RailwayGraphRAG:
         tasks = [limited_get_embedding(text) for text in texts]
         embeddings = await asyncio.gather(*tasks)
         return embeddings
+
+    def ensure_schema(self):
+        """检查索引/约束是否齐全，缺失时自动初始化；已存在则跳过"""
+        with self.driver.session() as session:
+            constraint_names = {r["name"] for r in session.run("SHOW CONSTRAINTS").data()}
+            index_names = {r["name"] for r in session.run("SHOW INDEXES").data()}
+
+        missing = [name for name in self.CONSTRAINT_NAMES if name not in constraint_names]
+        missing += [name for name in self.INDEX_NAMES if name not in index_names]
+
+        if missing:
+            logger.info(f"检测到缺失的索引/约束: {missing}，开始自动初始化 Schema...")
+            self._init_schema()
+            return True
+
+        logger.info("图谱 Schema 已存在，跳过初始化")
+        return False
 
     def _init_schema(self):
         logger.info("正在初始化数据库索引和复合约束 (场景隔离架构)...")

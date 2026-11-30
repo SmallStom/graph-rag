@@ -152,6 +152,8 @@ curl http://localhost:8007/health
 - **模型配置**: Embedding 模型服务地址和参数
 - **检索配置**: 默认场景、初始化 Schema 等
 
+服务启动时会自动检查 Neo4j 的约束与索引，缺失时自动初始化，已存在则跳过；如需强制重建，将 `.env` 中的 `INIT_SCHEMA` 设为 `true`。
+
 ## 使用示例
 
 ### 1. 导出数据
