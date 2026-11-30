@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 环境变量与密钥（.env.example 需要提交）
+.env
+deploy/.env
+
+# 运行时日志
+logs/
+*.log
+
+# 本地数据、导出与文档（不进仓库）
+export_*.json
+merged_result.json
+batch_test_results.xlsx
+result*.xlsx
+results.xlsx
+*.xlsx
+文档/
+员工手册.txt
+test/*.json
+test/*.txt
+
+# 镜像归档与构建产物
+deploy/*.tar
+*.tar
+
+# 操作系统 / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
