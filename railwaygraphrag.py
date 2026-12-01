@@ -53,17 +53,23 @@ class RailwayGraphRAG:
         self.driver.close()
 
     def get_ollama_embedding(self, text):
-        """同步获取embedding向量（用于Ollama模型）"""
+        """同步获取embedding向量，兼容 ollama 与 openai 两种接口格式"""
         url = configs["model"].model_host
-        OLLAMA_MODEL = configs["model"].model_name
+        model = configs["model"].model_name
         key = configs["model"].model_api_key
-        # Ollama格式的payload
-        payload = {"model": OLLAMA_MODEL, "prompt": text}
         headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
         try:
+            if configs["model"].model_type == "openai":
+                # OpenAI / vLLM 格式
+                payload = {"model": model, "input": text}
+                response = requests.post(url, json=payload, headers=headers)
+                response.raise_for_status()
+                return response.json()["data"][0]["embedding"]
+
+            # Ollama 格式
+            payload = {"model": model, "prompt": text}
             response = requests.post(url, json=payload, headers=headers)
             response.raise_for_status()
-            # Ollama格式的返回
             return response.json()["embedding"]
         except Exception as e:
             logger.error(f"获取向量出错: {text[:20]}...", exc_info=True)
