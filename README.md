@@ -134,18 +134,18 @@ curl http://localhost:8007/health
 
 ```bash
 docker compose up -d --build
-docker save railway-graph-rag:latest | gzip > railway-graph-rag.tar.gz
+docker save graph-rag-railway-graph-rag:latest | gzip > railway-graph-rag.tar.gz
 ```
 
 离线服务器上加载并启动：
 
 ```bash
-docker load -i railway-graph-rag.tar.gz
+gunzip -c railway-graph-rag.tar.gz | docker load
 cp .env.example .env      # 按实际环境修改 Neo4j / Embedding 地址和端口
 docker compose up -d      # 本地已有镜像，不会重新构建
 ```
 
-如果加载后的镜像 tag 不是 `railway-graph-rag:latest`，把 `.env` 里的 `IMAGE_NAME` 改成实际 tag，或执行 `docker tag <实际tag> railway-graph-rag:latest`。
+镜像名由 `.env` 的 `IMAGE_NAME` 决定，默认 `graph-rag-railway-graph-rag:latest`。如果加载后的 tag 与它不一致，把 `IMAGE_NAME` 改成实际 tag，或执行 `docker tag <实际tag> graph-rag-railway-graph-rag:latest`。
 
 注意：配置了 `build` 时，只有本地不存在对应镜像才会构建；代码有更新需要重新构建时请加 `--build`。
 
