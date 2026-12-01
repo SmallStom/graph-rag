@@ -30,6 +30,9 @@ deploy/.env
 deploy/*.tar
 *.tar
 
+# 宿主机构建/部署脚本
+*.sh
+
 # 本地辅助/测试脚本（不打进镜像）
 batch_test_api.py
 check_data.py

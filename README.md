@@ -149,6 +149,26 @@ docker compose up -d      # 本地已有镜像，不会重新构建
 
 注意：配置了 `build` 时，只有本地不存在对应镜像才会构建；代码有更新需要重新构建时请加 `--build`。
 
+### 多架构离线包（x86 / ARM 自适应）
+
+单个镜像 tag 无法自动选择架构，离线环境也不支持多架构 manifest。使用脚本打一个包含两种架构的包，部署时按宿主机架构自动选择：
+
+构建机（交叉构建需已安装 QEMU binfmt）：
+
+```bash
+bash build-images.sh
+# 产出 railway-graph-rag-images.tar.gz，内含 amd64 与 arm64 两个镜像
+```
+
+任意架构的服务器上：
+
+```bash
+bash deploy.sh railway-graph-rag-images.tar.gz
+# 脚本自动识别 uname -m，选择 amd64/arm64 镜像后启动服务
+```
+
+如果镜像已经在本机，直接 `bash deploy.sh` 即可。
+
 ## 配置说明
 
 配置文件位于 `config/` 目录，支持以下配置项：
