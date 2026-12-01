@@ -128,6 +128,27 @@ curl http://localhost:8007/health
 
 `docker-compose.yaml` 的宿主机端口和容器端口都读取 `.env` 中的 `APP_PORT`，修改后执行 `docker compose down && docker compose up -d --build` 即可生效；可用 `docker compose config` 确认最终端口映射。
 
+## 离线部署（生产环境）
+
+在有网络的构建机上构建并导出镜像：
+
+```bash
+docker compose up -d --build
+docker save railway-graph-rag:latest | gzip > railway-graph-rag.tar.gz
+```
+
+离线服务器上加载并启动：
+
+```bash
+docker load -i railway-graph-rag.tar.gz
+cp .env.example .env      # 按实际环境修改 Neo4j / Embedding 地址和端口
+docker compose up -d      # 本地已有镜像，不会重新构建
+```
+
+如果加载后的镜像 tag 不是 `railway-graph-rag:latest`，把 `.env` 里的 `IMAGE_NAME` 改成实际 tag，或执行 `docker tag <实际tag> railway-graph-rag:latest`。
+
+注意：配置了 `build` 时，只有本地不存在对应镜像才会构建；代码有更新需要重新构建时请加 `--build`。
+
 ## 配置说明
 
 配置文件位于 `config/` 目录，支持以下配置项：

@@ -1,5 +1,6 @@
 services:
   railway-graph-rag:
+    image: ${IMAGE_NAME:-railway-graph-rag:latest}
     build:
       context: .
       dockerfile: Dockerfile
