@@ -122,9 +122,11 @@ cp .env.example .env
 # 2. 构建并启动
 docker compose up -d --build
 
-# 3. 健康检查
+# 3. 健康检查（端口与 .env 中的 APP_PORT 一致）
 curl http://localhost:8007/health
 ```
+
+`docker-compose.yaml` 的宿主机端口和容器端口都读取 `.env` 中的 `APP_PORT`，修改后执行 `docker compose down && docker compose up -d --build` 即可生效；可用 `docker compose config` 确认最终端口映射。
 
 ## 配置说明
 
