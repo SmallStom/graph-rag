@@ -461,6 +461,11 @@ class RailwayGraphRAG:
         支持多工种、多场景的增量导入
         """
         logger.info(f"开始导入 {len(data_list)} 条数据 (场景: {scene})...")
+        empty_cases = [c.get('case_id') for c in data_list if not c.get('triples')]
+        if empty_cases:
+            logger.warning(
+                f"{len(empty_cases)} 个 Case 没有有效三元组，只会写入 Case 节点: {empty_cases[:10]}"
+            )
         with self.driver.session() as session:
             for case in data_list:
                 # 为 case_name 生成向量
@@ -566,6 +571,11 @@ class RailwayGraphRAG:
             })
         
         # 4. 执行数据库写入（分批写入，避免死锁和事务超时）
+        empty_cases = [item['case'].get('case_id') for item in processed_data if not item['triples']]
+        if empty_cases:
+            logger.warning(
+                f"{len(empty_cases)} 个 Case 没有有效三元组，只会写入 Case 节点: {empty_cases[:10]}"
+            )
         logger.info("开始分批写入数据库...")
         
         # 将数据分成多个批次，每个批次写入一个事务

@@ -165,9 +165,18 @@ async def delete_case(data: DeleteCaseRequest) -> Dict[str, Any]:
 @app.post("/ingest", summary="4. 导入/更新单个 Case 数据")
 async def ingest_case(data: IngestCase) -> Dict[str, Any]:
     formatted_data = [format_ingest_data(data)]
+    total = len(data.triples)
+    kept = len(formatted_data[0]["triples"])
+
+    if total > 0 and kept == 0:
+        logger.error(
+            f"Case {data.case_id} (场景 {data.scene}) 的 {total} 条三元组全部被过滤，"
+            f"本次只会写入 Case 节点，不会产生实体和关系，请检查实体类型/关系是否在白名单中"
+        )
+
     # 使用异步导入，显著提高性能
     await rag.ingest_data_async(formatted_data, scene=data.scene)
-    logger.info(f"Case {data.case_id} 数据导入成功")
+    logger.info(f"Case {data.case_id} 数据导入成功，三元组 {kept}/{total} 条")
     return success_response(
         data={"case_id": data.case_id},
         message=f"Case {data.case_id} 数据导入成功"
@@ -191,9 +200,19 @@ async def export_data(
 @app.post("/import-bulk", summary="6. 批量导入接口")
 async def import_bulk(data: List[IngestCase], scene: str = "default") -> Dict[str, Any]:
     formatted_list = [format_ingest_data(item) for item in data]
+    total = sum(len(item.triples) for item in data)
+    kept = sum(len(item["triples"]) for item in formatted_list)
+
+    if total > 0 and kept == 0:
+        logger.error(
+            f"批量导入场景 {scene} 的 {total} 条三元组全部被过滤，"
+            f"本次只会写入 {len(formatted_list)} 个 Case 节点，不会产生实体和关系，"
+            f"请检查实体类型/关系是否在白名单中"
+        )
+
     # 使用异步导入，显著提高性能
     await rag.ingest_data_async(formatted_list, scene=scene)
-    logger.info(f"批量导入场景 {scene} 数据，数量: {len(formatted_list)}")
+    logger.info(f"批量导入场景 {scene} 数据，{len(formatted_list)} 个 Case，三元组 {kept}/{total} 条")
     return success_response(
         data={"imported_count": len(formatted_list)},
         message=f"批量导入场景 {scene} 数据成功"
