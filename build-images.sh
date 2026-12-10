@@ -4,7 +4,10 @@
 set -euo pipefail
 
 IMAGE_BASE="${IMAGE_BASE:-graph-rag-railway-graph-rag}"
-OUTPUT="${OUTPUT:-railway-graph-rag-images.tar.gz}"
+DIST_DIR="${DIST_DIR:-dist}"
+OUTPUT="${OUTPUT:-${DIST_DIR}/${IMAGE_BASE}-images.tar.gz}"
+
+mkdir -p "${DIST_DIR}"
 
 echo ">>> 构建 ${IMAGE_BASE}:amd64"
 docker buildx build --platform linux/amd64 -t "${IMAGE_BASE}:amd64" --load .

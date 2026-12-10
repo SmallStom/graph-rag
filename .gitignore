@@ -28,6 +28,10 @@ test/*.txt
 # 镜像归档与构建产物
 deploy/*.tar
 *.tar
+*.tar.*
+*.tgz
+*.zip
+dist/
 
 # 操作系统 / IDE
 .DS_Store

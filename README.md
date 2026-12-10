@@ -134,13 +134,14 @@ curl http://localhost:8007/health
 
 ```bash
 docker compose up -d --build
-docker save graph-rag-railway-graph-rag:latest | gzip > railway-graph-rag.tar.gz
+mkdir -p dist
+docker save graph-rag-railway-graph-rag:latest | gzip > dist/railway-graph-rag.tar.gz
 ```
 
 离线服务器上加载并启动：
 
 ```bash
-gunzip -c railway-graph-rag.tar.gz | docker load
+gunzip -c dist/railway-graph-rag.tar.gz | docker load
 cp .env.example .env      # 按实际环境修改 Neo4j / Embedding 地址和端口
 docker compose up -d      # 本地已有镜像，不会重新构建
 ```
@@ -157,7 +158,7 @@ docker compose up -d      # 本地已有镜像，不会重新构建
 
 ```bash
 bash build-images.sh
-# 产出 railway-graph-rag-images.tar.gz，内含 amd64 与 arm64 两个镜像
+# 产出 dist/railway-graph-rag-images.tar.gz，内含 amd64 与 arm64 两个镜像
 ```
 
 任意架构的服务器上：

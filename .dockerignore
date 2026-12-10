@@ -26,9 +26,13 @@ test/*.txt
 .env
 deploy/.env
 
-# 镜像归档
+# 镜像归档（含离线包，避免被打进镜像导致体积暴涨）
 deploy/*.tar
 *.tar
+*.tar.*
+*.tgz
+*.zip
+dist/
 
 # 宿主机构建/部署脚本
 *.sh

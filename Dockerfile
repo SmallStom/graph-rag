@@ -23,7 +23,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY . .
+# 只复制运行必需文件，避免把离线镜像包、日志、数据等打进镜像
+COPY app.py railwaygraphrag.py models.py utils.py log_config.py data_helper.py requirements.txt ./
+COPY config ./config
 
 EXPOSE 8007
 
